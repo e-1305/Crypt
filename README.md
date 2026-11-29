@@ -13,7 +13,7 @@
 
 **Built with Kiro:** specs, steering, hooks, custom agents, MCP and the Kiro Web agent, each with evidence: [docs/KIRO.md](docs/KIRO.md).
 
-**Product docs:** [PRFAQ](docs/PRFAQ.md) · [vs Dependabot, Snyk, Socket](docs/COMPETITORS.md) · [metrics](docs/METRICS.md) · [RICE roadmap](docs/ROADMAP.md#5b-rice-scoring-next-quarter) · [user interviews](docs/INTERVIEWS.md)
+**Product docs:** [PRFAQ](docs/PRFAQ.md) · [vs Dependabot, Snyk, Socket](docs/COMPETITORS.md) · [metrics](docs/METRICS.md) · [RICE roadmap](docs/ROADMAP.md#5b-rice-scoring-next-quarter) · [user interviews](docs/INTERVIEWS.md) · [glossary for learners](docs/USER_MANUAL.md#glossary-for-learners)
 
 **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
 

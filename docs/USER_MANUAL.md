@@ -250,6 +250,24 @@ Limits of the 3D bench, stated plainly:
 | `--live` is refused | Set `GITHUB_TOKEN` to a fine-grained token limited to the one target repository. |
 | Offline run has no data for a package | `--offline` answers only from the cache in `data/cache/osv/`. Run once with network access to fill it. |
 
+## Glossary for learners
+
+New to dependency security? Each term in one plain sentence, then where you meet it in CRYPT.
+
+| Term | What it means | Where you see it in CRYPT |
+|---|---|---|
+| Dependency | A package your project uses that someone else wrote. | Each limb of the creature is one dependency. |
+| Direct and transitive | Direct: you listed it yourself. Transitive: a dependency of one of your dependencies. | Both become limbs. A transitive fix may need its parent package updated. |
+| Lockfile | The file that pins the exact version of every dependency, such as `package-lock.json` or `requirements.txt`. | CRYPT reads it to build the creature. It never runs your code. |
+| CVE | A public ID for one known security flaw, for example CVE-2020-11022. | Shown on a limb's card and in each finding. |
+| OSV | A free, open database that says which package versions have known flaws. | Where CRYPT looks up flaws. A limb with one is ROTTING. |
+| CISA KEV | A US government list of flaws that attackers are known to exploit right now. | A KEV limb is POSSESSED, and it is fixed first. |
+| EPSS | A score from 0 to 100% estimating the chance that a flaw is exploited in the next 30 days. | Ranks the limbs after KEV. Shown as "EPSS" on a limb's card. |
+| CODEOWNERS | A GitHub file that names the person or team responsible for each folder. | CRYPT names an owner for each limb from it, and never from git blame. |
+| SLA | A deadline to fix a flaw, set by how serious it is. | The deadlines on the autopsy page and in the War Room. |
+| Pull request | A proposed change that a person reviews and merges on GitHub. | CRYPT opens one per fix. A person always merges; CRYPT cannot. |
+| Dry run | A mode that shows what would happen without changing anything. | The default. Live mode needs a token and an explicit flag. |
+
 ## How it works
 
 One lockfile in, one playable story out, and a human at the end. Each arrow is a file you can read.
