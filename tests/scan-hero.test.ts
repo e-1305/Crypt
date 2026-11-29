@@ -65,7 +65,8 @@ describe("scan error states draw no creature", () => {
     ["rate limit 429", () => ({ status: 429 }), "rate-limited"],
     ["rate limit 403", () => ({ status: 403 }), "rate-limited"],
     ["private or missing repo (404)", () => ({ status: 404 }), "not-found"],
-    ["yarn.lock only", (u) => (u.endsWith("/yarn.lock") ? { status: 200, body: "# yarn" } : undefined), "no-npm-lockfile"],
+    ["broken yarn.lock only", (u) => (u.endsWith("/yarn.lock") ? { status: 200, body: "# yarn" } : undefined), "malformed-lockfile"],
+    ["Yarn Berry lockfile", (u) => (u.endsWith("/yarn.lock") ? { status: 200, body: "__metadata:\n  version: 6\n" } : undefined), "unsupported-lockfile"],
     ["pnpm-lock.yaml only", (u) => (u.endsWith("/pnpm-lock.yaml") ? { status: 200, body: "lockfileVersion: 6" } : undefined), "no-npm-lockfile"],
     ["GitHub down (500)", () => ({ status: 500 }), "network"],
     ["offline", () => "throw", "network"],
@@ -180,7 +181,7 @@ describe("paste hint and source label", () => {
   const html = readFileSync("web/index.html", "utf8");
   const js = readFileSync("web/live-exhume.js", "utf8");
   it("says what works and offers the example as a chip", () => {
-    expect(html).toContain("package-lock.json at the root (npm)");
+    expect(html).toContain("package-lock.json or a yarn.lock (v1) at the root");
     expect(html).toMatch(/id="paste-example"[^>]*>e-1305\/crypt-demo</);
   });
   it("labels whether the result is the pasted repo or the demo", () => {

@@ -56,6 +56,7 @@ interface CreatureLimb {
   ecosystem: string;
   name: string;
   version: string;
+  manifest?: string;
   direct?: boolean;
   state?: string;
   owner?: string;
@@ -194,6 +195,11 @@ export async function graft(ctx: NecromancerCtx, requestPath: string): Promise<G
     const cl = limbs.find((l) => l && l.ecosystem === ref.ecosystem && l.name === ref.name && l.version === ref.version);
     if (!cl || cl.spawned !== true) return done("REFUSED_NOT_SPAWNED");
     if (ref.ecosystem !== "npm") return done("NO_FIX_AVAILABLE");
+    if (cl.manifest === "yarn.lock") {
+      // yarn.lock is report only: the lockfile bump below edits package-lock.json, which a yarn repo does not have.
+      process.stderr.write("necromancer: yarn.lock repositories are report only for now, so no fix PR is opened\n");
+      return done("NO_FIX_AVAILABLE");
+    }
 
     // One graft per package: every installed copy, every known advisory of the package.
     const copies = limbs.filter((l) => l && l.ecosystem === ref.ecosystem && l.name === ref.name);
