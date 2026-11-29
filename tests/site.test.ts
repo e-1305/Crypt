@@ -214,6 +214,27 @@ describe.skipIf(!haveToolchain)("build:site output", () => {
   };
   const files = (d: string): string[] => readdirSync(d, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));
 
+  it("ships a 404.html with the CSP meta before brand.css, both links, and no script", async () => {
+    const a = await build();
+    try {
+      expect(existsSync(join(a, "404.html"))).toBe(true);
+      expect(existsSync(join(a, "404.css"))).toBe(true);
+      expect(existsSync(join(a, "logo.svg"))).toBe(true);
+      const html = readFileSync(join(a, "404.html"), "utf8");
+      expect(html.indexOf("Content-Security-Policy")).toBeGreaterThan(-1);
+      expect(html.indexOf("Content-Security-Policy")).toBeLessThan(html.indexOf('href="brand.css"'));
+      expect(html).toContain('<a href="./">Back to the crypt</a>');
+      expect(html).toContain('<a href="manual.html">Read the manual</a>');
+      expect(html).toContain('rel="icon"');
+      expect(html).not.toMatch(/<script/i);
+      const ghost = html.match(/<h1 class="lost-ghost">([^<]+)<\/h1>/)![1];
+      expect(ghost.length).toBeLessThanOrEqual(70);
+      expect(readFileSync(join(a, "404.css"), "utf8")).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    } finally {
+      rmSync(a, { recursive: true, force: true });
+    }
+  }, 120_000);
+
   it("is a complete, offline, deterministic static site", async () => {
     const a = await build();
     try {

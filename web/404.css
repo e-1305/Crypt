@@ -1,0 +1,10 @@
+/* 404 page. Tokens from brand.css only. No script, no animation. */
+body.lost { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-mono); font-size: var(--text-16); }
+.lost-main { max-width: 36rem; margin: 0 auto; padding: var(--space-6) var(--space-4); text-align: center; }
+.lost-logo { max-width: 100%; height: auto; }
+.lost-ghost { font-size: var(--text-20); margin: var(--space-5) 0 var(--space-3); }
+.lost-plain { color: var(--dim); margin: 0 0 var(--space-5); }
+.lost-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); }
+.lost-links a { color: var(--fg); border: var(--border-strong); padding: var(--space-3) var(--space-5); text-decoration: none; }
+.lost-links a:hover { background: var(--surface); }
+.lost-links a:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
