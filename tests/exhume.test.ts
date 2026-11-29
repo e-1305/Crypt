@@ -62,11 +62,9 @@ describe("lockfile parsing (E1)", () => {
     expect(() => parsePackageLock('{"lockfileVersion":1,"dependencies":{}}', "x")).toThrow(LockfileError);
     expect(() => parsePackageLock("{", "x")).toThrow(LockfileError);
   });
-  it("rejects yarn.lock with a LockfileError until it is supported", () => {
-    const yarn = ['# yarn lockfile v1', "", 'a@^1.0.0:', '  version "1.0.0"', ""].join("\n");
-    expect(() => parseYarnLock(yarn, "yarn.lock")).toThrow(LockfileError);
-    expect(() => parseYarnLock(yarn, "yarn.lock")).toThrow("yarn.lock: yarn.lock is not supported yet");
+  it("refuses a non-v1 yarn.lock and Yarn Berry, never reading them as empty", () => {
     expect(() => parseYarnLock("", "sub/yarn.lock")).toThrow(LockfileError);
+    expect(() => parseYarnLock("__metadata:\n  version: 6\n", "yarn.lock")).toThrow(/Yarn Berry/);
   });
   it("reads only == pins from requirements.txt and never guesses the rest", () => {
     const limbs = parseRequirements(

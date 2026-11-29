@@ -10,6 +10,7 @@ export const PLACEHOLDER_TEAM = "@your-org/your-team";
 const MANIFESTS = new Set([
   "package.json",
   "package-lock.json",
+  "yarn.lock",
   "npm-shrinkwrap.json",
   "requirements.txt",
   "poetry.lock",

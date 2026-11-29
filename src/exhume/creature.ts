@@ -2,12 +2,12 @@ import { attachUsage, USAGE_LABEL } from "./usage.js";
 import { countsPhrase } from "../common/counts.js";
 import { CODEOWNERS_LOCATIONS, ownerLabel, ownerOf, parseCodeowners } from "./owners.js";
 import type { EpssFeed, KevFeed } from "./feeds.js";
-import { parsePackageLock, parseRequirements } from "./lockfile.js";
+import { parsePackageLock, parseRequirements, parseYarnLock } from "./lockfile.js";
 import { type OsvLookup, resolveOsv } from "./osv.js";
 import { countLimbs, rankLimbs } from "./rank.js";
 import { type ExhumeFs, type Limb, compareLimbs } from "./types.js";
 
-export const MANIFESTS = ["package-lock.json", "requirements.txt"] as const;
+export const MANIFESTS = ["package-lock.json", "yarn.lock", "requirements.txt"] as const;
 
 export interface ExhumeOptions {
   /** Reads files of the target repository, paths relative to its root. */
@@ -53,6 +53,13 @@ export async function buildCreature(o: ExhumeOptions) {
   if (lock !== null) {
     limbs.push(...parsePackageLock(lock, "package-lock.json"));
     manifests.push({ path: "package-lock.json", ecosystem: "npm", owner: ownerOfManifest("package-lock.json") });
+  } else {
+    // yarn classic v1, read only when there is no package-lock.json. Report only: fix PRs need package-lock.json.
+    const yarn = o.repo.read("yarn.lock");
+    if (yarn !== null) {
+      limbs.push(...parseYarnLock(yarn, "yarn.lock", o.repo.read("package.json")));
+      manifests.push({ path: "yarn.lock", ecosystem: "npm", owner: ownerOfManifest("yarn.lock") });
+    }
   }
   const req = o.repo.read("requirements.txt");
   if (req !== null) {

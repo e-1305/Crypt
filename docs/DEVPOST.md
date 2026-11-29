@@ -57,7 +57,7 @@ Specs first. Counts: <!-- stats:start -->31 specs in `.kiro/specs/`, 8 steering 
 Putting safety rules in steering files and tests made them cheap to keep. A judge persona and a product manager persona, run in a loop over the live page ([PLAYTEST_LOG.md](PLAYTEST_LOG.md)), found problems that unit tests did not (the prompt sat 1500 px down the page).
 
 ## What is next
-CRYPT is built to outlive the hackathon: MIT licence, published on npm, a GitHub Action, and `crypt init` to adopt it in one PR. It already has its first outside code contribution: a fail-safe `yarn.lock` stub ([#371](https://github.com/e-1305/Crypt/pull/371)), from a good-first issue in [CONTRIBUTING.md](../CONTRIBUTING.md). Next: re-check on real hardware (GPU frame rate, sound, Lighthouse) and go beyond npm and pip lockfiles.
+CRYPT is built to outlive the hackathon: MIT licence, published on npm, a GitHub Action, and `crypt init` to adopt it in one PR. It already has its first outside code contribution: a fail-safe `yarn.lock` stub ([#371](https://github.com/e-1305/Crypt/pull/371)), from a good-first issue in [CONTRIBUTING.md](../CONTRIBUTING.md). Next: re-check on real hardware (GPU frame rate, sound, Lighthouse) and go beyond npm, yarn and pip lockfiles (pnpm next).
 
 ## Category
 Frankenstein. A 1979 Z-machine VM with no network drives 2026 AI agents through a game transcript, and four data sources (OSV, CISA KEV, FIRST EPSS, CODEOWNERS) are stitched into one creature.

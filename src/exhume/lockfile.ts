@@ -61,12 +61,90 @@ export function parsePackageLock(text: string, manifest: string): Limb[] {
   return [...byKey.values()].sort(compareLimbs);
 }
 
+const YARN_V1_HEADER = "# yarn lockfile v1";
+
+/** Package name of one yarn descriptor: `lodash@^4`, `@scope/pkg@^1`, or an alias `alias@npm:real@^2` (the real name wins). */
+function yarnDescriptorName(desc: string): string {
+  const npmAlias = desc.indexOf("@npm:");
+  if (npmAlias > 0) return yarnDescriptorName(desc.slice(npmAlias + 5));
+  const at = desc.lastIndexOf("@");
+  return at > 0 ? desc.slice(0, at) : desc;
+}
+
+function unquote(s: string): string {
+  const t = s.trim();
+  return t.length >= 2 && t.startsWith('"') && t.endsWith('"') ? t.slice(1, -1) : t;
+}
+
 /**
- * yarn.lock is not supported yet (#361). This stub always throws, so a
- * yarn.lock is never silently read as an empty tree.
+ * yarn classic (v1) lockfile. Each top-level key lists one or more descriptors
+ * (`a@^1, a@^1.2`) that resolve to one `version`. A limb is direct when one of
+ * its descriptors is exactly `name@range` from package.json. Without package.json
+ * every limb is transitive. Yarn Berry (v2+) is refused, never read as empty.
+ * The first stub (#371) was contributed by Aadithya-kl.
  */
-export function parseYarnLock(text: string, manifest: string): Limb[] {
-  throw new LockfileError(`${manifest}: yarn.lock is not supported yet`);
+export function parseYarnLock(text: string, manifest: string, packageJson: string | null = null): Limb[] {
+  if (text.length > MAX_LOCKFILE_CHARS) {
+    throw new LockfileTooLargeError(`${manifest}: larger than the ${MAX_LOCKFILE_CHARS / 1024 / 1024} MB cap, so nothing was parsed`);
+  }
+  if (/^__metadata:/m.test(text)) {
+    throw new LockfileError(`${manifest}: Yarn Berry (v2 or newer) is not supported yet, only yarn classic v1`);
+  }
+  if (!text.includes(YARN_V1_HEADER)) {
+    throw new LockfileError(`${manifest}: not a yarn v1 lockfile (missing "${YARN_V1_HEADER}")`);
+  }
+  const directDescriptors = new Set<string>();
+  if (packageJson !== null) {
+    let pkg: unknown;
+    try {
+      pkg = JSON.parse(packageJson);
+    } catch {
+      throw new LockfileError(`${manifest}: package.json next to it is not valid JSON`);
+    }
+    if (isObj(pkg)) {
+      for (const f of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]) {
+        const deps = pkg[f];
+        if (!isObj(deps)) continue;
+        for (const [n, range] of Object.entries(deps)) if (typeof range === "string") directDescriptors.add(`${n}@${range}`);
+      }
+    }
+  }
+  const byKey = new Map<string, Limb>();
+  let entries = 0;
+  let descriptors: string[] | null = null;
+  const lines = text.split(/\r?\n/);
+  for (const line of lines) {
+    if (line === "" || line.startsWith("#")) continue;
+    if (!line.startsWith(" ")) {
+      // A new entry: `"a@^1", a@^1.2:`
+      if (!line.endsWith(":")) throw new LockfileError(`${manifest}: unexpected line outside an entry`);
+      descriptors = line.slice(0, -1).split(",").map(unquote).filter((d) => d !== "");
+      if (descriptors.length === 0) throw new LockfileError(`${manifest}: an entry has no package name`);
+      if (++entries > MAX_LOCKFILE_PACKAGES) {
+        throw new LockfileTooLargeError(`${manifest}: more than the ${MAX_LOCKFILE_PACKAGES} package cap, so nothing was parsed`);
+      }
+      continue;
+    }
+    const m = /^ {2}version:? +(.+)$/.exec(line);
+    if (!m || descriptors === null) continue;
+    const version = unquote(m[1]!);
+    const name = yarnDescriptorName(descriptors[0]!);
+    if (name === "" || version === "") continue;
+    const limb: Limb = {
+      ecosystem: "npm",
+      name,
+      version,
+      direct: descriptors.some((d) => directDescriptors.has(d)),
+      manifest,
+    };
+    const key = limbKey(limb);
+    const prev = byKey.get(key);
+    if (prev) prev.direct = prev.direct || limb.direct;
+    else byKey.set(key, limb);
+    descriptors = null;
+  }
+  if (entries > 0 && byKey.size === 0) throw new LockfileError(`${manifest}: no entry has a version`);
+  return [...byKey.values()].sort(compareLimbs);
 }
 
 export function normalizePypiName(name: string): string {

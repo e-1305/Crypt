@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -167,6 +167,18 @@ describe("necromancer graft", () => {
     const r = await graft(ctx, env.request(env.idOf("alpha")));
     expect(r).toMatchObject({ outcome: "DRYRUN_WRITTEN", breaking: true });
     expect(env.payload(env.payloads()[0]!).body).toContain("breaking: true");
+    env.cleanup();
+  });
+  it("refuses yarn.lock limbs (report only) before any read or API call (#377)", async () => {
+    const env = makeAgentEnv([{ name: "alpha", version: "1.0.0", fixed: "1.0.1", spawned: true }]);
+    const { client, calls } = mockClient();
+    const ctx = env.ctxFor(client);
+    const c = JSON.parse(readFileSync(ctx.creaturePath, "utf8")) as { limbs: { manifest?: string }[] };
+    for (const l of c.limbs) l.manifest = "yarn.lock";
+    writeFileSync(ctx.creaturePath, JSON.stringify(c));
+    expect((await graft(ctx, env.request(env.idOf("alpha"), "y.json"))).outcome).toBe("NO_FIX_AVAILABLE");
+    expect(calls).toEqual([]);
+    expect(env.payloads()).toEqual([]);
     env.cleanup();
   });
   it("refuses non-spawned limbs, missing fixes, transitive dependencies and unavailable advisories", async () => {

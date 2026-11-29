@@ -39,7 +39,7 @@ Existing parsers live in `src/exhume/lockfile.ts`: `parsePackageLock` (npm) and 
 2. Enforce `MAX_LOCKFILE_CHARS` and `MAX_LOCKFILE_PACKAGES`. Throw `LockfileError` (or `LockfileTooLargeError`) on bad input. Never return a partial result.
 3. Call it from `src/exhume/creature.ts`, where `parsePackageLock` and `parseRequirements` are used.
 4. Add a fixture under `tests/fixtures/` and a test next to the existing lockfile tests. Cover a valid file, a malformed file and an oversized file.
-5. Keep ecosystems in scope in line with `.kiro/steering/tech.md` (npm and pip today) and update the docs if that changes.
+5. Keep ecosystems in scope in line with `.kiro/steering/tech.md` (npm via package-lock.json or yarn.lock v1, and pip today) and update the docs if that changes.
 
 ## Pull requests
 
