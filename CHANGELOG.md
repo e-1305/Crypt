@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- pnpm-lock.yaml support (#381), lockfile v6 and v9, report only like yarn: packages from the `packages:` keys (peer suffix dropped, `npm:` aliases resolved), direct from the root importer, in the CLI and the web paste box. Older lockfile versions are refused with a clear error. Line-based reader for this YAML shape only, no new dependency.
 - Accessibility gate (#380): axe-core runs on all 8 pages at 1440 and 390 px in the visual-qa job and fails on serious or critical violations. First run fixed 11 external links whose accessible name did not contain their visible text (WCAG 2.5.3), made the scrollable plate keyboard-reachable, and put the theatre links in a nav landmark.
 - yarn.lock (yarn classic v1) support (#377), report only: the CLI and the web paste box draw the creature, rank with KEV and EPSS, and name owners; `package.json` decides direct versus transitive. Fix PRs still need `package-lock.json`, so the Necromancer refuses yarn limbs before any read or API call. Yarn Berry is refused with a clear error. Built on the fail-safe stub contributed by @Aadithya-kl (#371).
 - Brand tokens: `docs/BRAND.md` and `web/brand.css` (palette, type, spacing, radius, focus ring, motion), loaded first by every page.

@@ -30,7 +30,7 @@ export interface TargetOpts {
   cloneTimeoutMs?: number;
 }
 
-const MANIFESTS = ["package-lock.json", "yarn.lock", "requirements.txt"];
+const MANIFESTS = ["package-lock.json", "yarn.lock", "pnpm-lock.yaml", "requirements.txt"];
 // Every file the exhume step reads: package.json is read next to yarn.lock (direct versus transitive).
 const READ_PATHS = [...MANIFESTS, "package.json", ...CODEOWNERS_LOCATIONS];
 const CLONE_TIMEOUT_MS = 120_000;
@@ -54,7 +54,7 @@ export function assertNoSymlinks(root: string, rel: string): void {
 export function assertScannable(dir: string, label: string, refuseSymlinks: boolean): void {
   if (refuseSymlinks) for (const p of READ_PATHS) assertNoSymlinks(dir, p);
   if (!MANIFESTS.some((m) => existsSync(join(dir, m)))) {
-    throw new TargetError(`no package-lock.json, yarn.lock or requirements.txt found in ${label}. crypt reads those files.`);
+    throw new TargetError(`no package-lock.json, yarn.lock, pnpm-lock.yaml or requirements.txt found in ${label}. crypt reads those files.`);
   }
 }
 

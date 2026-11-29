@@ -45,6 +45,7 @@ beforeAll(() => {
     symlinkSync("/etc/passwd", join(d, "package.json"));
   });
   makeRemote("o", "yarnlinked", (d) => symlinkSync("/etc/passwd", join(d, "yarn.lock")));
+  makeRemote("o", "pnpmlinked", (d) => symlinkSync("/etc/passwd", join(d, "pnpm-lock.yaml")));
   makeRemote("o", "linkdir", (d) => {
     cpSync(join(FIXTURE, "package-lock.json"), join(d, "package-lock.json"));
     symlinkSync("/etc", join(d, ".github"));
@@ -106,7 +107,7 @@ describe("URL target: shallow clone into a temporary directory", () => {
   it("refuses a symlinked yarn.lock, and a symlinked package.json next to yarn.lock (#377)", async () => {
     const tmpRoot = mkdtempSync(join(tmpdir(), "crypt-test-tmp-"));
     try {
-      for (const name of ["yarnlinked", "yarnlinkpkg"]) {
+      for (const name of ["yarnlinked", "yarnlinkpkg", "pnpmlinked"]) {
         await expect(openTarget(`${GITHUB_BASE}/o/${name}`, { remote, tmpRoot })).rejects.toThrow(/symbolic link/);
       }
       expect(leftovers(tmpRoot)).toEqual([]);
@@ -138,7 +139,7 @@ describe("local and invalid targets", () => {
     await expect(openTarget(join(tmpdir(), "crypt-nope-xyz"))).rejects.toThrow(TargetError);
     const d = mkdtempSync(join(tmpdir(), "crypt-empty-"));
     try {
-      await expect(openTarget(d)).rejects.toThrow(/package-lock\.json, yarn\.lock or requirements\.txt/);
+      await expect(openTarget(d)).rejects.toThrow(/package-lock\.json, yarn\.lock, pnpm-lock\.yaml or requirements\.txt/);
     } finally {
       rmSync(d, { recursive: true, force: true });
     }

@@ -11,6 +11,7 @@ const MANIFESTS = new Set([
   "package.json",
   "package-lock.json",
   "yarn.lock",
+  "pnpm-lock.yaml",
   "npm-shrinkwrap.json",
   "requirements.txt",
   "poetry.lock",

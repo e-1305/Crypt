@@ -2,12 +2,12 @@ import { attachUsage, USAGE_LABEL } from "./usage.js";
 import { countsPhrase } from "../common/counts.js";
 import { CODEOWNERS_LOCATIONS, ownerLabel, ownerOf, parseCodeowners } from "./owners.js";
 import type { EpssFeed, KevFeed } from "./feeds.js";
-import { parsePackageLock, parseRequirements, parseYarnLock } from "./lockfile.js";
+import { parsePackageLock, parsePnpmLock, parseRequirements, parseYarnLock } from "./lockfile.js";
 import { type OsvLookup, resolveOsv } from "./osv.js";
 import { countLimbs, rankLimbs } from "./rank.js";
 import { type ExhumeFs, type Limb, compareLimbs } from "./types.js";
 
-export const MANIFESTS = ["package-lock.json", "yarn.lock", "requirements.txt"] as const;
+export const MANIFESTS = ["package-lock.json", "yarn.lock", "pnpm-lock.yaml", "requirements.txt"] as const;
 
 export interface ExhumeOptions {
   /** Reads files of the target repository, paths relative to its root. */
@@ -59,6 +59,13 @@ export async function buildCreature(o: ExhumeOptions) {
     if (yarn !== null) {
       limbs.push(...parseYarnLock(yarn, "yarn.lock", o.repo.read("package.json")));
       manifests.push({ path: "yarn.lock", ecosystem: "npm", owner: ownerOfManifest("yarn.lock") });
+    } else {
+      // pnpm lockfile v6 or v9, read only when there is no package-lock.json and no yarn.lock. Report only too.
+      const pnpm = o.repo.read("pnpm-lock.yaml");
+      if (pnpm !== null) {
+        limbs.push(...parsePnpmLock(pnpm, "pnpm-lock.yaml"));
+        manifests.push({ path: "pnpm-lock.yaml", ecosystem: "npm", owner: ownerOfManifest("pnpm-lock.yaml") });
+      }
     }
   }
   const req = o.repo.read("requirements.txt");
