@@ -222,9 +222,11 @@ describe.skipIf(!haveToolchain)("build:site output", () => {
       expect(existsSync(join(a, "logo.svg"))).toBe(true);
       const html = readFileSync(join(a, "404.html"), "utf8");
       expect(html.indexOf("Content-Security-Policy")).toBeGreaterThan(-1);
-      expect(html.indexOf("Content-Security-Policy")).toBeLessThan(html.indexOf('href="brand.css"'));
-      expect(html).toContain('<a href="./">Back to the crypt</a>');
-      expect(html).toContain('<a href="manual.html">Read the manual</a>');
+      expect(html.indexOf("Content-Security-Policy")).toBeLessThan(html.indexOf('href="/Crypt/brand.css"'));
+      // Pages serves 404.html at any depth (/Crypt/a/b/c), so no link or asset may be relative.
+      for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) expect(url.startsWith("/Crypt/"), url).toBe(true);
+      expect(html).toContain('<a href="/Crypt/">Back to the crypt</a>');
+      expect(html).toContain('<a href="/Crypt/manual.html">Read the manual</a>');
       expect(html).toContain('rel="icon"');
       expect(html).not.toMatch(/<script/i);
       const ghost = html.match(/<h1 class="lost-ghost">([^<]+)<\/h1>/)![1];
