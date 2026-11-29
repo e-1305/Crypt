@@ -67,7 +67,8 @@ describe("scan error states draw no creature", () => {
     ["private or missing repo (404)", () => ({ status: 404 }), "not-found"],
     ["broken yarn.lock only", (u) => (u.endsWith("/yarn.lock") ? { status: 200, body: "# yarn" } : undefined), "malformed-lockfile"],
     ["Yarn Berry lockfile", (u) => (u.endsWith("/yarn.lock") ? { status: 200, body: "__metadata:\n  version: 6\n" } : undefined), "unsupported-lockfile"],
-    ["pnpm-lock.yaml only", (u) => (u.endsWith("/pnpm-lock.yaml") ? { status: 200, body: "lockfileVersion: 6" } : undefined), "no-npm-lockfile"],
+    ["empty pnpm-lock.yaml only", (u) => (u.endsWith("/pnpm-lock.yaml") ? { status: 200, body: "lockfileVersion: 6" } : undefined), "malformed-lockfile"],
+    ["pnpm lockfile v5", (u) => (u.endsWith("/pnpm-lock.yaml") ? { status: 200, body: "lockfileVersion: 5.4\npackages:\n  /a/1.0.0:\n" } : undefined), "unsupported-lockfile"],
     ["GitHub down (500)", () => ({ status: 500 }), "network"],
     ["offline", () => "throw", "network"],
     ["OSV answers 500", (u) => (u.startsWith("https://api.osv.dev") ? { status: 500 } : lockOk(u)), "osv-unavailable"],
@@ -181,7 +182,7 @@ describe("paste hint and source label", () => {
   const html = readFileSync("web/index.html", "utf8");
   const js = readFileSync("web/live-exhume.js", "utf8");
   it("says what works and offers the example as a chip", () => {
-    expect(html).toContain("package-lock.json or a yarn.lock (v1) at the root");
+    expect(html).toContain("package-lock.json, yarn.lock (v1) or pnpm-lock.yaml at the root");
     expect(html).toMatch(/id="paste-example"[^>]*>e-1305\/crypt-demo</);
   });
   it("labels whether the result is the pasted repo or the demo", () => {

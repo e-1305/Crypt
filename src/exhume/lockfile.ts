@@ -147,6 +147,80 @@ export function parseYarnLock(text: string, manifest: string, packageJson: strin
   return [...byKey.values()].sort(compareLimbs);
 }
 
+const PNPM_DEP_SECTIONS = new Set(["dependencies", "devDependencies", "optionalDependencies"]);
+
+function unquoteYaml(s: string): string {
+  const t = s.trim();
+  return t.length >= 2 && ((t.startsWith("'") && t.endsWith("'")) || (t.startsWith('"') && t.endsWith('"'))) ? t.slice(1, -1) : t;
+}
+
+/** `/name@1.0.0(peer@2)` or `name@1.0.0` → name and version, or null for link:, file: and workspace: entries. */
+function pnpmNameVersion(spec: string, fallbackName: string): { name: string; version: string } | null {
+  let v = spec.startsWith("/") ? spec.slice(1) : spec;
+  const paren = v.indexOf("(");
+  if (paren >= 0) v = v.slice(0, paren);
+  if (v === "" || /^(link|file|workspace|portal):/.test(v)) return null;
+  const at = v.lastIndexOf("@");
+  if (at > 0) return { name: v.slice(0, at), version: v.slice(at + 1) };
+  return { name: fallbackName, version: v };
+}
+
+/**
+ * pnpm-lock.yaml, lockfile versions 6 and 9. Packages come from the `packages:` keys
+ * (`/name@1.0.0` in v6, `name@1.0.0` in v9, a peer suffix in parentheses is dropped).
+ * Direct packages come from the root importer (`importers['.']` in v9, the top-level
+ * dependency sections in v6). Only this shape of YAML is read: indentation and `key:` lines,
+ * no YAML library. Any other lockfileVersion is refused, never read as empty.
+ */
+export function parsePnpmLock(text: string, manifest: string): Limb[] {
+  if (text.length > MAX_LOCKFILE_CHARS) {
+    throw new LockfileTooLargeError(`${manifest}: larger than the ${MAX_LOCKFILE_CHARS / 1024 / 1024} MB cap, so nothing was parsed`);
+  }
+  const ver = /^lockfileVersion:\s*['"]?(\d+)(?:\.\d+)?['"]?\s*$/m.exec(text)?.[1];
+  if (ver !== "6" && ver !== "9") {
+    throw new LockfileError(`${manifest}: unsupported lockfileVersion${ver ? ` ${ver}` : ""} (pnpm lockfile v6 and v9 only)`);
+  }
+  const v9 = ver === "9";
+  const direct = new Set<string>();
+  const byKey = new Map<string, Limb>();
+  let entries = 0;
+  // Path of keys by indentation level (2 spaces each): path[0] is the top-level section.
+  const path: string[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    if (raw.trim() === "" || raw.trimStart().startsWith("#")) continue;
+    const indent = raw.length - raw.trimStart().length;
+    if (indent % 2 !== 0) continue;
+    const level = indent / 2;
+    const line = raw.trim();
+    const colon = line.endsWith(":") ? line.length - 1 : line.indexOf(": ");
+    if (colon <= 0) continue;
+    const key = unquoteYaml(line.slice(0, colon));
+    const value = line.endsWith(":") ? "" : line.slice(colon + 2).trim();
+    path.length = level;
+    path[level] = key;
+    if (path[0] === "packages" && level === 1) {
+      if (++entries > MAX_LOCKFILE_PACKAGES) {
+        throw new LockfileTooLargeError(`${manifest}: more than the ${MAX_LOCKFILE_PACKAGES} package cap, so nothing was parsed`);
+      }
+      const nv = pnpmNameVersion(key, "");
+      if (nv === null || nv.name === "" || nv.version === "") continue;
+      const limb: Limb = { ecosystem: "npm", name: nv.name, version: nv.version, direct: false, manifest };
+      if (!byKey.has(limbKey(limb))) byKey.set(limbKey(limb), limb);
+      continue;
+    }
+    // Root importer dependency: v9 importers > . > section > name > version, v6 section > name > version.
+    const depAt = v9 ? 4 : 2;
+    const inRoot = v9 ? path[0] === "importers" && path[1] === "." && PNPM_DEP_SECTIONS.has(path[2] ?? "") : PNPM_DEP_SECTIONS.has(path[0] ?? "");
+    if (inRoot && level === depAt && key === "version" && value !== "") {
+      const nv = pnpmNameVersion(unquoteYaml(value), path[depAt - 1] ?? "");
+      if (nv !== null) direct.add(limbKey({ ecosystem: "npm", name: nv.name, version: nv.version }));
+    }
+  }
+  if (byKey.size === 0) throw new LockfileError(`${manifest}: no packages found`);
+  for (const [k, l] of byKey) if (direct.has(k)) l.direct = true;
+  return [...byKey.values()].sort(compareLimbs);
+}
+
 export function normalizePypiName(name: string): string {
   return name.toLowerCase().replace(/[-_.]+/g, "-");
 }

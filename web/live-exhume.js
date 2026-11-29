@@ -2,7 +2,16 @@
 // reaches outside its own files lives here: raw.githubusercontent.com (the lockfile) and api.osv.dev, called by the module.
 // Everything is shown with textContent. Nothing is written anywhere: the pull request payloads are dry runs.
 // Limbs and owners from CODEOWNERS only, no person is named. Failsafe: any error shows a message and no creature.
-import { liveExhume, LiveExhumeError, PROGRESS_STEPS, dryRunLabel, ownerLabel } from "./js/web/live-exhume.js";
+// The exhume engine (lockfile parsers, OSV client, PR builders) loads on the first paste, not with the page.
+let liveExhume, LiveExhumeError, PROGRESS_STEPS, dryRunLabel, ownerLabel;
+let engine = null;
+function loadEngine() {
+  engine ??= import("./js/web/live-exhume.js").then((m) => {
+    ({ liveExhume, LiveExhumeError, PROGRESS_STEPS, dryRunLabel, ownerLabel } = m);
+    return m;
+  });
+  return engine;
+}
 import { noiseFunnel, funnelText, funnelOwners, exorcisedRows, LOCKFILE_LIMIT_LINE } from "./js/web/noise-funnel.js";
 import { slaOf, toCsv, toJson } from "./js/web/report-export.js";
 import { parseFeedSnapshot } from "./js/web/feed-snapshot.js";
@@ -230,6 +239,7 @@ export function initPaste({ announce, gallery = [], fetchFn = (...a) => fetch(..
     };
     try {
       const feeds = await loadFeeds(fetchFn);
+      await loadEngine();
       const r = await liveExhume(text, { fetch: fetchFn, feeds, onProgress });
       renderResult(result, r, gallery, announce);
       status.textContent = "Done: " + r.repo + " has " + r.groups.length + " packages (" + r.limbs.length + " installed copies) and " + r.groups.filter((g) => g.spawned).length + " spawned limbs.";
@@ -239,7 +249,7 @@ export function initPaste({ announce, gallery = [], fetchFn = (...a) => fetch(..
       // Fail safe: no creature is drawn, nothing is shown as healthy.
       result.hidden = true;
       result.textContent = "";
-      status.textContent = withGhost(err instanceof LiveExhumeError ? err.code : undefined, err instanceof LiveExhumeError ? err.message : "The repo could not be read, so no creature is shown. Check the address and try again in a minute.");
+      status.textContent = withGhost(LiveExhumeError && err instanceof LiveExhumeError ? err.code : undefined, LiveExhumeError && err instanceof LiveExhumeError ? err.message : "The repo could not be read, so no creature is shown. Check the address and try again in a minute.");
       announce(status.textContent);
     } finally {
       busy = false;

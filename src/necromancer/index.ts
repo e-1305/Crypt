@@ -195,9 +195,9 @@ export async function graft(ctx: NecromancerCtx, requestPath: string): Promise<G
     const cl = limbs.find((l) => l && l.ecosystem === ref.ecosystem && l.name === ref.name && l.version === ref.version);
     if (!cl || cl.spawned !== true) return done("REFUSED_NOT_SPAWNED");
     if (ref.ecosystem !== "npm") return done("NO_FIX_AVAILABLE");
-    if (cl.manifest === "yarn.lock") {
-      // yarn.lock is report only: the lockfile bump below edits package-lock.json, which a yarn repo does not have.
-      process.stderr.write("necromancer: yarn.lock repositories are report only for now, so no fix PR is opened\n");
+    if (cl.manifest === "yarn.lock" || cl.manifest === "pnpm-lock.yaml") {
+      // yarn and pnpm are report only: the lockfile bump below edits package-lock.json, which those repos do not have.
+      process.stderr.write(`necromancer: ${cl.manifest} repositories are report only for now, so no fix PR is opened\n`);
       return done("NO_FIX_AVAILABLE");
     }
 

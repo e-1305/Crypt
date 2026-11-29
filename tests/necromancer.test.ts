@@ -174,9 +174,11 @@ describe("necromancer graft", () => {
     const { client, calls } = mockClient();
     const ctx = env.ctxFor(client);
     const c = JSON.parse(readFileSync(ctx.creaturePath, "utf8")) as { limbs: { manifest?: string }[] };
-    for (const l of c.limbs) l.manifest = "yarn.lock";
-    writeFileSync(ctx.creaturePath, JSON.stringify(c));
-    expect((await graft(ctx, env.request(env.idOf("alpha"), "y.json"))).outcome).toBe("NO_FIX_AVAILABLE");
+    for (const manifest of ["yarn.lock", "pnpm-lock.yaml"]) {
+      for (const l of c.limbs) l.manifest = manifest;
+      writeFileSync(ctx.creaturePath, JSON.stringify(c));
+      expect((await graft(ctx, env.request(env.idOf("alpha"), `${manifest}.json`))).outcome).toBe("NO_FIX_AVAILABLE");
+    }
     expect(calls).toEqual([]);
     expect(env.payloads()).toEqual([]);
     env.cleanup();

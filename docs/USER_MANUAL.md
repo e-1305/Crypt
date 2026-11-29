@@ -53,7 +53,7 @@ The first run builds the Inform 6 and dfrotz toolchain into `~/.cache/crypt/tool
 
 `<target>` is a local directory or `https://github.com/<owner>/<repo>`. A GitHub URL is shallow-cloned into a temporary directory that is removed afterwards. Only the lockfile and CODEOWNERS are read. Nothing from the target runs and nothing is installed. `crypt --help` lists every flag.
 
-Supported inputs: `package-lock.json` (v2 and v3), `yarn.lock` (yarn classic v1, report only: no fix PR yet) and `requirements.txt` (`==` pins only). `yarn.lock` is read only when there is no `package-lock.json`; `package.json` next to it tells direct from transitive. Yarn Berry (v2+) and pnpm are refused with a clear error. A limb whose status cannot be established shows as unknown, never as clean.
+Supported inputs: `package-lock.json` (v2 and v3), `yarn.lock` (yarn classic v1), `pnpm-lock.yaml` (lockfile v6 and v9) and `requirements.txt` (`==` pins only). yarn and pnpm are report only: no fix PR yet. CRYPT reads the first of `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` that exists. For yarn, `package.json` next to it tells direct from transitive; for pnpm, the root importer does. Yarn Berry (v2+) and pnpm lockfiles before v6 are refused with a clear error. A limb whose status cannot be established shows as unknown, never as clean.
 
 ### Exit codes
 
@@ -242,7 +242,7 @@ Limits of the 3D bench, stated plainly:
 | Symptom | What to do |
 |---|---|
 | Exit code 3 | The toolchain did not build. Install git, make and a C compiler, make sure the network is reachable, then run `npm run setup` or rerun `crypt raid`. Build output is in `~/.cache/crypt/toolchain/build.log`. |
-| Exit code 4 | The target has no readable manifest or the clone failed. Check the path or URL and that a `package-lock.json`, a yarn v1 `yarn.lock` or a pinned `requirements.txt` exists. |
+| Exit code 4 | The target has no readable manifest or the clone failed. Check the path or URL and that a `package-lock.json`, a yarn v1 `yarn.lock`, a pnpm `pnpm-lock.yaml` (v6 or v9) or a pinned `requirements.txt` exists. |
 | Exit code 2 | A flag or argument is wrong. Run `crypt --help`. |
 | Grafts say "The crypt is sealed" | Run `crypt unseal` in the directory that holds `.crypt-seal`. |
 | `npx crypt` tries to download something | Inside a checkout use `npx --no-install crypt`. Elsewhere use `npx @e-1305/crypt`. |
@@ -260,7 +260,7 @@ New to dependency security? Each term in one plain sentence, then where you meet
 |---|---|---|
 | Dependency | A package your project uses that someone else wrote. | Each limb of the creature is one dependency. |
 | Direct and transitive | Direct: you listed it yourself. Transitive: a dependency of one of your dependencies. | Both become limbs. A transitive fix may need its parent package updated. |
-| Lockfile | The file that pins the exact version of every dependency, such as `package-lock.json`, `yarn.lock` or `requirements.txt`. | CRYPT reads it to build the creature. It never runs your code. |
+| Lockfile | The file that pins the exact version of every dependency, such as `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` or `requirements.txt`. | CRYPT reads it to build the creature. It never runs your code. |
 | CVE | A public ID for one known security flaw, for example CVE-2020-11022. | Shown on a limb's card and in each finding. |
 | OSV | A free, open database that says which package versions have known flaws. | Where CRYPT looks up flaws. A limb with one is ROTTING. |
 | CISA KEV | A US government list of flaws that attackers are known to exploit right now. | A KEV limb is POSSESSED, and it is fixed first. |

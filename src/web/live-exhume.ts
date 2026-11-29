@@ -21,12 +21,12 @@ import { parseRepoUrl } from "./repo-url.js";
 export const MAX_PAYLOADS = 5;
 export const RAW_HOST = "https://raw.githubusercontent.com";
 export const REFS = ["HEAD", "main", "master"] as const;
-export const NPM_ONLY_NOTE = "The web version reads npm projects only (package-lock.json, or yarn.lock v1 as report only). Python and other ecosystems: run `npx @e-1305/crypt exhume <repo>` locally.";
+export const NPM_ONLY_NOTE = "The web version reads npm projects only (package-lock.json, or yarn.lock v1 and pnpm-lock.yaml v6/v9 as report only). Python and other ecosystems: run `npx @e-1305/crypt exhume <repo>` locally.";
 const FETCH_TIMEOUT_MS = 20_000;
 const OSV_VULNS = "https://api.osv.dev/v1/vulns";
 const ADVISORY_ID = /^[A-Za-z0-9_.-]{1,64}$/;
 /** Other manifests whose presence means "not an npm project" rather than "not found". */
-const OTHER_MANIFESTS = ["pnpm-lock.yaml", "requirements.txt", "poetry.lock", "Pipfile.lock"];
+const OTHER_MANIFESTS = ["requirements.txt", "poetry.lock", "Pipfile.lock"];
 
 export type FetchLike = (
   url: string,
@@ -296,9 +296,9 @@ export async function liveExhume(input: string, opts: LiveExhumeOptions): Promis
   const name = `${owner}/${repo}`;
 
   let lock: string | null = null;
-  let lockName: "package-lock.json" | "yarn.lock" = "package-lock.json";
+  let lockName: "package-lock.json" | "yarn.lock" | "pnpm-lock.yaml" = "package-lock.json";
   let usedRef: string = REFS[0];
-  for (const candidate of ["package-lock.json", "yarn.lock"] as const) {
+  for (const candidate of ["package-lock.json", "yarn.lock", "pnpm-lock.yaml"] as const) {
     for (const r of REFS) {
       lock = await rawFile(f, owner, repo, r, candidate, MAX_LOCKFILE_CHARS);
       if (lock !== null) {
@@ -333,6 +333,7 @@ export async function liveExhume(input: string, opts: LiveExhumeOptions): Promis
     else notes.push("package.json could not be read, so every package is shown as transitive.");
     notes.push("yarn.lock is report only: fix pull requests need package-lock.json for now, so no dry-run payload is drawn.");
   }
+  if (lockName === "pnpm-lock.yaml") notes.push("pnpm-lock.yaml is report only: fix pull requests need package-lock.json for now, so no dry-run payload is drawn.");
   for (const loc of CODEOWNERS_LOCATIONS) {
     try {
       const text = await rawFile(f, owner, repo, usedRef, loc, MAX_CODEOWNERS_CHARS);
@@ -375,6 +376,15 @@ export async function liveExhume(input: string, opts: LiveExhumeOptions): Promis
       throw new LiveExhumeError("too-large", `${lockName} is over the cap (20 MB or 20,000 packages), so nothing was drawn. Nothing is marked healthy.`);
     }
     if (e instanceof LockfileError) {
+      if (lockName === "pnpm-lock.yaml") {
+        const unsupportedPnpm = /unsupported lockfileVersion/.test(e.message);
+        throw new LiveExhumeError(
+          unsupportedPnpm ? "unsupported-lockfile" : "malformed-lockfile",
+          unsupportedPnpm
+            ? "This pnpm-lock.yaml uses a lockfile version CRYPT does not read yet. Only pnpm lockfile v6 and v9 are supported."
+            : "pnpm-lock.yaml could not be read, so nothing was exhumed. Fix the file or try another repository.",
+        );
+      }
       if (lockName === "yarn.lock") {
         const berry = /Yarn Berry/.test(e.message);
         throw new LiveExhumeError(
@@ -405,7 +415,7 @@ export async function liveExhume(input: string, opts: LiveExhumeOptions): Promis
   if (unresolved > 0) notes.push(`${unresolved} package${unresolved === 1 ? "" : "s"} could not be checked and stay Rotting (unknown), never Healthy.`);
   notes.push(NPM_ONLY_NOTE);
 
-  const { payloads, omitted } = lockName === "yarn.lock" ? { payloads: [] as DryRunPayload[], omitted: 0 } : await buildPayloads(f, creature, name, notes);
+  const { payloads, omitted } = lockName !== "package-lock.json" ? { payloads: [] as DryRunPayload[], omitted: 0 } : await buildPayloads(f, creature, name, notes);
   return {
     repo: name,
     ref: usedRef,

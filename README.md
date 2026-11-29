@@ -38,7 +38,7 @@ On the live demo the first screen is the creature plate, the CRT, the pitch and 
 
 ![The CRYPT bench: the creature plate, the game on the CRT and the simulated CI buttons](docs/img/bench-3d.png)
 
-Screenshot from the headless harness (`scripts/playtest/judge.mjs`, software WebGL, 1280x720). Scope: Tier 1, npm (package-lock.json, yarn.lock v1) and pip lockfiles only.
+Screenshot from the headless harness (`scripts/playtest/judge.mjs`, software WebGL, 1280x720). Scope: Tier 1, npm (package-lock.json, yarn.lock v1, pnpm-lock.yaml v6/v9) and pip lockfiles only.
 
 CRYPT turns your dependency tree into a creature, one limb per package.
 Limbs with known vulnerabilities rot. Limbs with actively exploited vulnerabilities (CISA KEV) are *possessed*.
@@ -122,7 +122,7 @@ npm run reraise                               # after a human landed PRs: marks 
 npm run necromancer:check                     # offline acceptance: GRAFT JQUERY gives 1 payload, SEAL CRYPT then GRAFT LODASH gives 0
 ```
 
-`exhume` reads `package-lock.json` (v2/v3), `yarn.lock` (v1, report only) and `requirements.txt` (`==` pins only), asks OSV once per `package@version` (cached in `data/cache/osv/`), ranks with local KEV/EPSS files and prints totals (dependencies, findings, limbs that spawn, findings below the noise line). A limb whose status cannot be established is reported as unknown, never as clean. Schema: `.kiro/specs/exhume-and-rank/design.md`.
+`exhume` reads `package-lock.json` (v2/v3), `yarn.lock` (v1) and `pnpm-lock.yaml` (v6/v9), both report only, and `requirements.txt` (`==` pins only), asks OSV once per `package@version` (cached in `data/cache/osv/`), ranks with local KEV/EPSS files and prints totals (dependencies, findings, limbs that spawn, findings below the noise line). A limb whose status cannot be established is reported as unknown, never as clean. Schema: `.kiro/specs/exhume-and-rank/design.md`.
 
 ## GitHub Action
 

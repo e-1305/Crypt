@@ -12,7 +12,7 @@ describe("ghost lines on errors", () => {
     expect(withGhost(undefined, "Reload.")).toBe(`${GHOST_FALLBACK} Reload.`);
   });
   it("the paste box and the import box show the ghost line before the message", () => {
-    expect(readFileSync("web/live-exhume.js", "utf8")).toMatch(/withGhost\(err instanceof LiveExhumeError \? err\.code : undefined/);
+    expect(readFileSync("web/live-exhume.js", "utf8")).toMatch(/withGhost\(LiveExhumeError && err instanceof LiveExhumeError \? err\.code : undefined/);
     expect(readFileSync("web/import.js", "utf8")).toMatch(/fail\(withGhost\(undefined,/);
   });
 });
