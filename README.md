@@ -11,7 +11,7 @@
 
 **Proof:** [lodash 4.17.15 to 4.18.1, CI green, merged by the repo owner with GitHub's Merge button](https://github.com/e-1305/crypt-demo/pull/1) (CRYPT has no merge call). One demo repo, a lockfile-level finding, not proof the vulnerable code is reachable.
 
-**Built with Kiro:** specs, steering, hooks, custom agents, MCP and the Kiro Web agent, each with evidence: [docs/KIRO.md](docs/KIRO.md).
+**Built with Kiro:** specs, steering, hooks, custom agents, MCP and the Kiro Web agent, each with evidence: [docs/KIRO.md](docs/KIRO.md). Reuse the setup: [.kiro/README.md](.kiro/README.md).
 
 **Product docs:** [PRFAQ](docs/PRFAQ.md) · [vs Dependabot, Snyk, Socket](docs/COMPETITORS.md) · [metrics](docs/METRICS.md) · [RICE roadmap](docs/ROADMAP.md#5b-rice-scoring-next-quarter) · [user interviews](docs/INTERVIEWS.md) · [glossary for learners](docs/USER_MANUAL.md#glossary-for-learners)
 
