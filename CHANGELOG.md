@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Accessibility gate (#380): axe-core runs on all 8 pages at 1440 and 390 px in the visual-qa job and fails on serious or critical violations. First run fixed 11 external links whose accessible name did not contain their visible text (WCAG 2.5.3), made the scrollable plate keyboard-reachable, and put the theatre links in a nav landmark.
 - yarn.lock (yarn classic v1) support (#377), report only: the CLI and the web paste box draw the creature, rank with KEV and EPSS, and name owners; `package.json` decides direct versus transitive. Fix PRs still need `package-lock.json`, so the Necromancer refuses yarn limbs before any read or API call. Yarn Berry is refused with a clear error. Built on the fail-safe stub contributed by @Aadithya-kl (#371).
 - Brand tokens: `docs/BRAND.md` and `web/brand.css` (palette, type, spacing, radius, focus ring, motion), loaded first by every page.
 - Surgeon's theatre in the 3D bench (#217): repos as labelled jars on a shelf, the creature on the table, a tool tray (scalpel EXAMINE, needle GRAFT, magnifier simulated CI, lamp SEAL, bell reraise) lifted when the command runs, and one plain narrator line per step with a hidden live DOM twin. The text commands and the 2D page are unchanged.
