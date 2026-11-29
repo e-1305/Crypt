@@ -342,6 +342,7 @@ export async function mountStage() {
     canvas.remove();
     document.getElementById("theatre-plain")?.remove();
     document.getElementById("theatre-manual")?.remove();
+    document.getElementById("theatre-nav")?.remove();
     document.body.classList.remove("theatre");
     document.documentElement.dataset.theatre = mode;
   }
@@ -372,12 +373,24 @@ function makeCappedPlate(plateEl) {
   return { el, dispose: () => obs.disconnect() };
 }
 
+/** Both theatre links sit in one nav landmark, so every piece of page content is in a landmark (axe "region"). */
+function theatreNav() {
+  let nav = document.getElementById("theatre-nav");
+  if (!nav) {
+    nav = document.createElement("nav");
+    nav.id = "theatre-nav";
+    nav.setAttribute("aria-label", "Theatre");
+    document.body.appendChild(nav);
+  }
+  return nav;
+}
+
 function addPlainLink() {
   const a = document.createElement("a");
   a.id = "theatre-plain";
   a.href = "?theatre=off";
   a.textContent = "Plain page";
-  document.body.appendChild(a);
+  theatreNav().appendChild(a);
 }
 
 function addManualLink() {
@@ -388,5 +401,5 @@ function addManualLink() {
   a.rel = "noopener";
   a.setAttribute("aria-label", "How to play (manual), opens in a new tab");
   a.textContent = "How to play (manual)";
-  document.body.appendChild(a);
+  theatreNav().appendChild(a);
 }

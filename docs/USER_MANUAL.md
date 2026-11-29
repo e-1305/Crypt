@@ -226,6 +226,8 @@ In the GitHub Action the file is in the artifact. To keep it between runs, set `
 
 The text game is the core, so screen readers work with the same text the game prints. The transcript is a live log region, every command has a labelled input, state is told by glyph and word, and events are announced through a polite status region. Reduced motion turns off all animation. The Lighthouse score is 100 on the default 2D page. Full measurements are in [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
+Every page (landing in 2D and 3D, For teams, manual, War Room, Graveyard, autopsy, 404) is checked with axe-core in CI at 1440 and 390 px; a serious or critical violation fails the build (`scripts/ci/axe.mjs`).
+
 Limits of the 3D bench, stated plainly:
 
 - The canvas is hidden from assistive technology. Screen reader and keyboard users use the page's ordinary elements, which stay in the page but are visually clipped while the bench shows.
