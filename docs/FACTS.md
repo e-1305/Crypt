@@ -44,6 +44,7 @@ Source: [docs/INTERVIEWS.md](INTERVIEWS.md).
 
 - No customers and no revenue. Pricing is a hypothesis (assumption).
 - Interviews: 0 of 5.
+- Outside contributors: 1 merged code contribution, a fail-safe `yarn.lock` stub by Aadithya-kl ([#371](https://github.com/e-1305/Crypt/pull/371), merged 2026-11-28), claimed about 40 minutes after the good-first issue was filed. One more merged docs fix ([#372](https://github.com/e-1305/Crypt/pull/372)).
 
 ## Video
 
