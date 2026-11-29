@@ -1,6 +1,9 @@
 # CRYPT
 ### Don't abandon your creature.
 
+[![npm version](https://img.shields.io/npm/v/@e-1305/crypt)](https://www.npmjs.com/package/@e-1305/crypt) [![CI](https://img.shields.io/github/actions/workflow/status/e-1305/Crypt/ci.yml?branch=main&label=CI)](https://github.com/e-1305/Crypt/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Built with Kiro](https://img.shields.io/badge/Built%20with-Kiro-8A2BE2)](docs/KIRO.md)
+
+
 **The problem:** dependency scanners drown teams in noise. Across 20 popular repos, 95.2% of 248 findings were noise and 84.7% of dependencies had no owner ([census](docs/census/RESULTS.md)).
 
 **CRYPT** keeps the few that matter (actively exploited first, CISA KEV, then EPSS), names the owning team from CODEOWNERS, opens one fix PR, and a person merges it. Your dependency tree becomes a creature you heal.
@@ -16,8 +19,6 @@
 **Product docs:** [PRFAQ](docs/PRFAQ.md) · [vs Dependabot, Snyk, Socket](docs/COMPETITORS.md) · [metrics](docs/METRICS.md) · [RICE roadmap](docs/ROADMAP.md#5b-rice-scoring-next-quarter) · [user interviews](docs/INTERVIEWS.md) · [glossary for learners](docs/USER_MANUAL.md#glossary-for-learners)
 
 **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
-
-[![CI](https://github.com/e-1305/Crypt/actions/workflows/ci.yml/badge.svg)](https://github.com/e-1305/Crypt/actions/workflows/ci.yml) [![npm downloads](https://img.shields.io/npm/dw/@e-1305/crypt)](https://www.npmjs.com/package/@e-1305/crypt)
 
 ---
 
