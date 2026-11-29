@@ -1,8 +1,7 @@
 # CRYPT
 ### Don't abandon your creature.
 
-[![npm version](https://img.shields.io/npm/v/@e-1305/crypt)](https://www.npmjs.com/package/@e-1305/crypt) [![CI](https://img.shields.io/github/actions/workflow/status/e-1305/Crypt/ci.yml?branch=main&label=CI)](https://github.com/e-1305/Crypt/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Built with Kiro](https://img.shields.io/badge/Built%20with-Kiro-8A2BE2)](docs/KIRO.md)
-
+[![npm version](https://img.shields.io/npm/v/@e-1305/crypt)](https://www.npmjs.com/package/@e-1305/crypt) [![CI](https://img.shields.io/github/actions/workflow/status/e-1305/Crypt/ci.yml?branch=main&label=CI)](https://github.com/e-1305/Crypt/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![npm downloads](https://img.shields.io/npm/dw/@e-1305/crypt)](https://www.npmjs.com/package/@e-1305/crypt) [![Built with Kiro](https://img.shields.io/badge/Built%20with-Kiro-8A2BE2)](docs/KIRO.md)
 
 **The problem:** dependency scanners drown teams in noise. Across 20 popular repos, 95.2% of 248 findings were noise and 84.7% of dependencies had no owner ([census](docs/census/RESULTS.md)).
 
