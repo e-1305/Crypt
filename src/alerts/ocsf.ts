@@ -8,7 +8,7 @@ export const OCSF_VERSION = "1.1.0";
 export const VULNERABILITY_FINDING = 2002;
 export const FINDINGS_CATEGORY = 2;
 // Keep equal to package.json "version" (tests/alerts-ocsf.test.ts checks it).
-export const PRODUCT_VERSION = "0.2.0";
+export const PRODUCT_VERSION = "0.3.0";
 const ACTIVITY_CREATE = 1;
 const STATUS_NEW = 1;
 

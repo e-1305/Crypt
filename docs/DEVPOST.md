@@ -28,7 +28,7 @@ Users: vulnerability management / VOC teams, AppSec, OSS maintainers. Opinion: t
 - [crypt-demo PR #1](https://github.com/e-1305/crypt-demo/pull/1): lodash 4.17.15 to 4.18.1, opened by CRYPT, CI green, merged by the repo owner with GitHub's Merge button (CRYPT has no merge call). One demo repo, lockfile-level finding, not reachability. [crypt-demo PR #2](https://github.com/e-1305/crypt-demo/pull/2): sabotage, CI red, rejected and closed.
 
 ## For teams (what shipped for the people who would run it)
-- **Install:** `npx @e-1305/crypt raid <repo>` (npm 0.2.0), or `crypt init` to open one onboarding pull request (workflow in report mode plus a CODEOWNERS draft with team placeholders).
+- **Install:** `npx @e-1305/crypt raid <repo>` (npm 0.3.0), or `crypt init` to open one onboarding pull request (workflow in report mode plus a CODEOWNERS draft with team placeholders).
 - **Triage:** the noise line (95.2% of census findings exorcised), a reason for every hidden finding, and a static import label per npm package: imported directly, only through another package, dev only, or unknown. Static check of imports, not a proof that the vulnerable code runs.
 - **Outputs:** SARIF 2.1.0 to GitHub Code Scanning (the self-test uploads it on every run), OCSF 1.1 Vulnerability Findings for Security Lake, Splunk or Sentinel, one GitHub issue per actively exploited (KEV) limb, CSV and JSON with the 48-hour SLA column.
 - **Reporting:** run history with age per limb, deadline breaches and mean time to heal in the War Room and the CISO report.

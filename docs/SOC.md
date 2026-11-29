@@ -67,7 +67,7 @@ For npm limbs scanned from a local checkout, each event says whether the code im
   "severity": "Medium",
   "status": "New",
   "time": 1795003200000,
-  "metadata": { "version": "1.1.0", "product": { "name": "CRYPT", "vendor_name": "e-1305", "version": "0.2.0" } },
+  "metadata": { "version": "1.1.0", "product": { "name": "CRYPT", "vendor_name": "e-1305", "version": "0.3.0" } },
   "finding_info": {
     "uid": "crypt:npm:jquery@3.4.1",
     "title": "Actively exploited (CISA KEV) dependency: jquery 3.4.1",
