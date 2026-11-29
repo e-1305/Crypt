@@ -48,8 +48,8 @@ Generated 2026-11-29 (UTC).
 | Steering files | 8 | `.kiro/steering/*.md` |
 | Custom agents | 4 | `.kiro/agents/*.json` (Oracle has no file) |
 | Property test call sites | 404 in 55 files | `fc.assert`, `fc.property`, `fc.asyncProperty`, `test.prop` in `tests/*.test.ts` |
-| Tests | 1475 passed, 17 skipped | `npx vitest run --reporter=json` (numPassedTests, numPendingTests) |
-| Test files | 122 | `npx vitest run --reporter=json` (testResults) |
+| Tests | 1478 passed, 17 skipped | `npx vitest run --reporter=json` (numPassedTests, numPendingTests) |
+| Test files | 123 | `npx vitest run --reporter=json` (testResults) |
 | PRs | 68 | unique `#N` in landing-commit subjects of `git log` (`pull request #N` or `PR #N`); `(#N)` suffixes are issues and are not counted; `gh` is not used |
 <!-- kiro-stats:end -->
 
