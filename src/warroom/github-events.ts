@@ -135,7 +135,7 @@ export interface PollRequest {
 
 /** GET requests for one poll cycle. The token only goes into the Authorization header of the request object. */
 export function pollPlan(repo: unknown, token?: string): PollRequest[] {
-  const r = typeof repo === "string" && /^(?!\.+\/)[A-Za-z0-9_.-]{1,100}\/(?!\.+$)[A-Za-z0-9_.-]{1,100}$/.test(repo) ? repo : null;
+  const r = typeof repo === "string" && /^[A-Za-z0-9-]{1,39}\/(?!.*\.\.)(?!\.+$)[A-Za-z0-9_.-]{1,100}$/.test(repo) ? repo : null;
   if (r === null) return [];
   const headers: Record<string, string> = { accept: "application/vnd.github+json" };
   if (typeof token === "string" && token !== "") headers.authorization = `Bearer ${token}`;
