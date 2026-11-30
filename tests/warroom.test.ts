@@ -262,6 +262,9 @@ describe("github adapter", () => {
     }), { numRuns: runs });
     expect(pollPlan("e-1305/crypt-demo", "tok")[0].headers.authorization).toBe("Bearer tok");
     expect(pollPlan("../etc")).toEqual([]);
+    // fast-check found "0../0" on 2026-11-30: GitHub owners have no dots, and ".." is refused anywhere.
+    for (const bad of ["0../0", "a/b..c", "a/..", "a.b/c"]) expect(pollPlan(bad)).toEqual([]);
+    expect(pollPlan("e-1305/crypt.demo").length).toBeGreaterThan(0);
   });
 });
 
