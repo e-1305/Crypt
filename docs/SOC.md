@@ -103,6 +103,10 @@ npx @e-1305/crypt alerts --format sarif
 
 This writes `out/alerts.sarif` (SARIF 2.1.0; `--out <file>` picks another path). It reads only `out/creature.json`, makes no network call, and writes nothing if the creature is invalid (the command exits non-zero). Upload it with `github/codeql-action/upload-sarif`, or let the Action do it with `upload-sarif: true` ([INSTALL-ACTION.md](INSTALL-ACTION.md)). The findings then appear in the repository's **Security** tab, under Code scanning.
 
+![GitHub Code scanning listing a finding detected by CRYPT: GHSA-gxr4-xjj5-5px2 (CVE-2020-11022) in target/package-lock.json](img/github-code-scanning.png)
+
+*CRYPT's own self-test (`.github/workflows/action-selftest.yml`, 2026-11): the Action scanned the deliberately vulnerable demo repository (jquery 3.4.1) and uploaded SARIF, so the finding shows in this repository's Code scanning tab as "Detected by CRYPT". It is test data, not a dependency of CRYPT, and was dismissed as used in tests after this screenshot.*
+
 One result per limb that spawned, most urgent first. A rule is the advisory id a result uses (the first, sorted); the limb's other ids are listed in `properties.advisory_ids`.
 
 | SARIF field | What CRYPT puts there |
