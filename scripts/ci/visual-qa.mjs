@@ -180,8 +180,21 @@ async function check(browser, vp, query) {
     const fixed = await fixedBoxes(page, vp.w, vp.h);
     await page.evaluate(() => { const b = document.getElementById("raid-download"); if (b) b.hidden = true; });
     fixedCount = fixed.length;
-    if (!fixed.some((b) => b.name === CAPTION)) fail(tag, `${CAPTION} is not visible on the 3D bench`);
+    // Before play the intro card carries the pitch (#hero-what), so the strip stays hidden to avoid two copies.
+    // After play the card is gone and the strip must be back, with nothing overlapping.
+    const heroPitch = await page.evaluate(() => {
+      const e = document.getElementById("hero-what");
+      if (!e) return false;
+      const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+      return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 0 && r.height > 0 && /finds/.test(e.textContent ?? "");
+    });
+    if (!fixed.some((b) => b.name === CAPTION) && !heroPitch) fail(tag, `neither ${CAPTION} nor the intro card's pitch is visible on the 3D bench`);
     for (const [a, b] of findOverlaps(fixed)) fail(tag, `fixed elements overlap: ${a} and ${b}`);
+    await page.evaluate(() => document.body.classList.add("playing"));
+    const played = await fixedBoxes(page, vp.w, vp.h);
+    if (!played.some((b) => b.name === CAPTION)) fail(tag, `${CAPTION} is not visible on the 3D bench after play`);
+    for (const [a, b] of findOverlaps(played)) fail(tag, `fixed elements overlap after play: ${a} and ${b}`);
+    await page.evaluate(() => document.body.classList.remove("playing"));
   }
   if (vp.w < 900 && !query) {
     if (!theatre.startsWith("2d")) fail(tag, `expected 2D by default, got data-theatre="${theatre}"`);
