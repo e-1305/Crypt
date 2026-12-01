@@ -160,6 +160,8 @@ export function makeSurgeon(THREE, scene, { reduced = false } = {}) {
   onFontsReady(drawPlate);
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.24), new THREE.MeshBasicMaterial({ map: plateTex }));
   plate.position.set(trayX, 0.66, trayZ + 0.4);
+  // The label plate and the narrator strip appear when play starts (Play or a first key): before that the intro card sits over them.
+  plate.visible = false;
   root.add(plate);
 
   // ---- Narrator: one plain line, drawn on the bench front, with a visually hidden live twin in the DOM.
@@ -193,6 +195,7 @@ export function makeSurgeon(THREE, scene, { reduced = false } = {}) {
   }
   const caption = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.34), new THREE.MeshBasicMaterial({ map: capTex }));
   caption.position.set(2.2, 0.3, 1.64);
+  caption.visible = false;
   root.add(caption);
   function say(text) {
     line = text;
@@ -264,6 +267,10 @@ export function makeSurgeon(THREE, scene, { reduced = false } = {}) {
   document.addEventListener("crypt:jar", onJar);
 
   return {
+    reveal() {
+      plate.visible = true;
+      caption.visible = true;
+    },
     update() {
       for (const m of jarMeshes.values()) m.group.position.lerp(m.target, 0.12);
       for (const t of tools.values()) if (!reduced) t.group.position.y += (t.baseY + t.lift * 0.35 - t.group.position.y) * 0.2;

@@ -253,6 +253,8 @@ body.theatre .theatre-caption { display: -webkit-box; -webkit-box-orient: vertic
   left: calc(var(--bar-edge) + var(--bar-left) + var(--bar-gap)); right: calc(var(--bar-edge) + var(--bar-right) + var(--bar-gap));
   margin: 0; padding: .15rem .5rem; font-size: .8rem; line-height: 1.25; color: var(--fg); background: rgba(0, 0, 0, .65); border: 1px solid var(--dim); }
 body.record .theatre-caption { display: none; }
+/* Before play the intro card already says this sentence (#hero-what): one copy on screen, not two. */
+body.theatre:not(.playing) .theatre-caption { display: none; }
 @media (max-width: 1100px) { body.theatre .theatre-caption { -webkit-line-clamp: 2; line-clamp: 2; bottom: calc(var(--bar-edge) + var(--bar-row) + .25rem); left: var(--bar-edge); right: var(--bar-edge); } }
 
 /* Visual QA 1 (issue #56). The side stats get their own row so they never share a line with the health bar. */
@@ -426,6 +428,8 @@ body.record .judge-skip, body.record .judge-replay { display: none; }
 .import-drop:focus-within, .import select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .import select { min-height: 44px; background: transparent; color: var(--fg); border: 1px solid var(--dim); font: inherit; }
 @media (prefers-reduced-motion: no-preference) { .import-drop { transition: opacity var(--dur-fast) var(--ease-out); } }
+/* The 44px example button sits on its own row: inline in the sentence it opened a gap in the line above. */
+.paste-example-row { display: flex; align-items: center; gap: .5rem; margin-top: .35rem; }
 .paste-chip { min-height: 44px; background: transparent; border: 1px solid var(--dim); color: var(--fg); font: inherit; padding: 0 .75rem; cursor: pointer; }
 .paste-source { font-weight: bold; margin: .25rem 0; }
 
