@@ -176,7 +176,7 @@ export async function mountStage() {
   // B5.2: the camera moves in on the CRT at the first keystroke in #cmd. Instant under reduced motion.
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let dollyAt = -1;
-  const onFirstKey = () => { if (dollyAt < 0) dollyAt = performance.now(); cmd.removeEventListener("keydown", onFirstKey); };
+  const onFirstKey = () => { if (dollyAt < 0) dollyAt = performance.now(); surgeon?.reveal?.(); cmd.removeEventListener("keydown", onFirstKey); };
 
   cmd.addEventListener("keydown", onFirstKey);
   const lookFrom = new THREE.Vector3(0, 2.3, 0);
