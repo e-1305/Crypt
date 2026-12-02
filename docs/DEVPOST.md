@@ -11,7 +11,7 @@ Tagline (111 chars, limit 200): CRYPT finds security holes that matter in your c
 ## Links
 - Repo: https://github.com/e-1305/Crypt · product docs: [PRFAQ](PRFAQ.md), [competitors](COMPETITORS.md), [metrics](METRICS.md), [RICE roadmap](ROADMAP.md#5b-rice-scoring-next-quarter), [interview guide](INTERVIEWS.md)
 - Live site: https://e-1305.github.io/Crypt/ · demo repo: https://github.com/e-1305/crypt-demo
-- Video: https://youtu.be/_hVc_cUYxSc (shot list in [review/round-5.md](review/round-5.md), pitch in [PITCH.md](PITCH.md))
+- Video: https://youtu.be/_hVc_cUYxSc (shot list in [review/round-5.md](review/round-5.md), pitch in [PITCH.md](PITCH.md)) · blog: https://dev.to/e1305/nobody-owns-the-monster-building-crypt-with-kiro-9p6
 
 ## For the judges, criterion by criterion
 **Potential Impact.** In the [census](census/RESULTS.md) of 20 popular projects (lockfile only, not a random sample), 248 findings were cut to 3 monsters, 95.2% were exorcised as noise, and 84.7% of 11,244 limbs have no CODEOWNERS owner. Who would pay is labelled as opinion, with no market size claimed, in [WHO-PAYS.md](WHO-PAYS.md).
